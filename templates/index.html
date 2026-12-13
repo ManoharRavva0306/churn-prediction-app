@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<!--
+  Flask template — place this file at  templates/index.html
+  Field names, option values and the Jinja blocks below are wired to app.py. Do not rename them.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Churn Prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Karla:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* military green */
+    --green-950:#12170D;
+    --green-900:#191F12;
+    --green-850:#1E2615;
+    --green-800:#242D1A;
+    --green-700:#2E3921;
+    --green-600:#3D4A2B;
+    --olive:#5C6B33;
+    --olive-soft:#8A9B54;
+    /* dark gold */
+    --gold:#B8892B;
+    --gold-bright:#D8B863;
+    --gold-deep:#8A6614;
+    --gold-soft:rgba(184,137,43,.14);
+    /* brick red, for risk only */
+    --red:#A8443A;
+    --red-bright:#CE6A5B;
+    --red-soft:rgba(168,68,58,.15);
+    /* text */
+    --cream:#F2EDDD;
+    --cream-dim:#C9C3AB;
+    --cream-faint:#9E9883;
+    --line:rgba(184,137,43,.26);
+    --line-soft:rgba(184,137,43,.13);
+    --sans:"Karla",-apple-system,"Segoe UI",sans-serif;
+    --serif:"Cormorant Garamond",Georgia,serif;
+    --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+    --radius:3px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;padding:0;background:var(--green-950);color:var(--cream);
+    font-family:var(--sans);font-size:15.5px;line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(880px 360px at 6% -16%, rgba(75,83,32,.45), transparent 64%),
+      radial-gradient(600px 280px at 104% -4%, rgba(184,137,43,.07), transparent 62%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:42px 26px 40px}
+
+  /* ---------- page head ---------- */
+  .page-head{padding-bottom:20px;margin-bottom:26px;border-bottom:1px solid var(--line)}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.8vw,40px);line-height:1.1;
+    letter-spacing:-.01em;margin:0;color:var(--cream)}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
+  @media (max-width:920px){.layout{grid-template-columns:1fr}}
+
+  .panel{background:linear-gradient(180deg,var(--green-850),var(--green-900));
+    border:1px solid var(--line-soft);border-radius:var(--radius);
+    box-shadow:0 20px 40px -32px rgba(0,0,0,.95)}
+
+  /* ---------- form ---------- */
+  form{padding:24px 26px 22px}
+  .group{border:0;padding:0;margin:0 0 26px}
+  .group:last-of-type{margin-bottom:16px}
+  .group > legend{width:100%;padding:0 0 11px;margin-bottom:18px;border-bottom:1px solid var(--line-soft);
+    display:flex;align-items:baseline;gap:11px}
+  .group > legend .idx{font-family:var(--mono);font-size:10.5px;color:var(--gold);letter-spacing:.1em}
+  .group > legend .ttl{font-size:14px;font-weight:700;color:var(--cream);letter-spacing:.02em}
+
+  .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px}
+  @media (max-width:560px){.fields{grid-template-columns:1fr}}
+  .field{display:flex;flex-direction:column;gap:7px;min-width:0}
+  .field.wide{grid-column:1 / -1}
+  label{font-family:var(--mono);font-size:10.5px;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--cream-dim);font-weight:500}
+  .req{color:var(--red-bright);font-size:12px;line-height:1}
+
+  .control{position:relative;display:block}
+  select,input[type="number"]{
+    width:100%;appearance:none;-webkit-appearance:none;
+    background:var(--green-800) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23B8892B' stroke-width='1.6' stroke-linecap='round'/></svg>") no-repeat right 13px center;
+    border:1px solid var(--green-600);border-radius:var(--radius);
+    color:var(--cream);font-family:var(--sans);font-size:15px;
+    padding:11px 38px 11px 13px;transition:border-color .15s, box-shadow .15s, background-color .15s;
+  }
+  input[type="number"]{background-image:none;font-family:var(--mono);font-size:14.5px}
+  .control.unit input{padding-right:56px}
+  .control.money input{padding-left:26px;padding-right:13px}
+  .unit-tag{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--cream-faint)}
+  .unit-tag.right{right:13px}
+  .unit-tag.left{left:12px;color:var(--gold)}
+  select:hover,input[type="number"]:hover{border-color:var(--olive)}
+  select:focus,input[type="number"]:focus{
+    outline:none;border-color:var(--gold);background-color:var(--green-700);
+    box-shadow:0 0 0 3px var(--gold-soft);
+  }
+  select option{background:var(--green-800);color:var(--cream)}
+  input[type="number"]::placeholder{color:var(--cream-faint)}
+
+  .submit{display:flex;align-items:center;justify-content:space-between;gap:16px;
+    margin-top:4px;padding-top:20px;border-top:1px solid var(--line-soft);flex-wrap:wrap}
+  .submit .tip{font-size:13px;color:var(--cream-faint);margin:0}
+  .actions{display:flex;gap:11px;align-items:center}
+  button{
+    appearance:none;border:1px solid var(--gold-deep);border-radius:var(--radius);
+    background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+    color:#171B0F;font-family:var(--sans);font-weight:700;font-size:13px;
+    letter-spacing:.1em;text-transform:uppercase;padding:13px 28px;cursor:pointer;
+    transition:transform .12s, box-shadow .15s, filter .15s;
+    box-shadow:0 10px 20px -14px rgba(184,137,43,.9);
+  }
+  button:hover{filter:brightness(1.06);box-shadow:0 12px 24px -14px rgba(184,137,43,1)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+  button.ghost{background:transparent;border-color:var(--green-600);color:var(--cream-dim);
+    box-shadow:none;font-weight:600}
+  button.ghost:hover{border-color:var(--olive);color:var(--cream);filter:none}
+
+  /* ---------- result panel ---------- */
+  .result{padding:24px 26px;position:sticky;top:22px}
+  @media (max-width:920px){.result{position:static}}
+  .result .cap{font-family:var(--mono);font-size:10px;letter-spacing:.19em;text-transform:uppercase;
+    color:var(--cream-faint);margin:0 0 14px}
+
+  .empty{border:1px dashed var(--line);border-radius:var(--radius);padding:24px 18px;
+    background:rgba(75,83,32,.10)}
+  .empty .t{font-size:14.5px;color:var(--cream-dim);margin:0 0 4px;font-weight:600}
+  .empty .s{font-size:13px;color:var(--cream-faint);margin:0}
+
+  .verdict{padding:16px 18px;border-radius:0 var(--radius) var(--radius) 0;margin-bottom:22px;
+    border-left:4px solid var(--red);background:var(--red-soft)}
+  .verdict.mid{border-left-color:var(--gold);background:var(--gold-soft)}
+  .verdict.safe{border-left-color:var(--olive-soft);background:rgba(138,155,84,.13)}
+  .verdict .k{font-family:var(--mono);font-size:10px;letter-spacing:.19em;text-transform:uppercase;
+    color:var(--cream-faint);display:block;margin-bottom:4px}
+  .verdict .v{font-family:var(--serif);font-size:34px;font-weight:600;line-height:1.08;
+    color:var(--red-bright);display:block}
+  .verdict.mid .v{color:var(--gold-bright)}
+  .verdict.safe .v{color:#CBD79B}
+
+  .meter-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .meter-head span{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--cream-dim)}
+  .meter-head b{font-family:var(--mono);font-size:24px;font-weight:500;color:var(--cream);
+    font-variant-numeric:tabular-nums}
+  .track{height:10px;background:var(--green-800);border:1px solid var(--green-600);border-radius:99px;overflow:hidden}
+  .fill{height:100%;border-radius:99px;transition:width .6s ease;
+    background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright))}
+  .fill.risk{background:linear-gradient(90deg,#7E2F27,var(--red-bright))}
+  .fill.mid{background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright))}
+  .fill.low{background:linear-gradient(90deg,#3E4A24,var(--olive-soft))}
+  .scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;
+    color:var(--cream-faint);margin-top:7px}
+
+  .band{margin:18px 0 0;padding:12px 14px;border:1px solid var(--line-soft);border-left-width:3px;
+    border-radius:var(--radius);font-size:13.5px;color:var(--cream-dim);line-height:1.55;
+    background:rgba(36,45,26,.55)}
+  .band.high{border-left-color:var(--red);background:var(--red-soft)}
+  .band.mid{border-left-color:var(--gold);background:var(--gold-soft)}
+  .band.low{border-left-color:var(--olive-soft);background:rgba(138,155,84,.11)}
+  .band b{font-weight:700}
+  .band.high b{color:var(--red-bright)}
+  .band.mid b{color:var(--gold-bright)}
+  .band.low b{color:#CBD79B}
+
+  footer{margin-top:34px;padding-top:18px;border-top:1px solid var(--line);
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+  footer .by{font-family:var(--serif);font-size:17px;color:var(--cream);letter-spacing:.01em}
+  footer .org{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;
+    color:var(--cream-faint)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page-head">
+    <h1>Customer Churn Prediction</h1>
+  </header>
+
+  <main class="layout">
+
+    <!-- ============================ FORM ============================ -->
+    <form method="POST" class="panel">
+
+      <fieldset class="group">
+        <legend><span class="idx">01</span><span class="ttl">Customer profile</span></legend>
+        <div class="fields">
+          <div class="field">
+            <label for="gender">Gender</label>
+            <div class="control">
+              <select id="gender" name="gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="SeniorCitizen">Senior citizen</label>
+            <div class="control">
+              <select id="SeniorCitizen" name="SeniorCitizen">
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="Partner">Partner</label>
+            <div class="control">
+              <select id="Partner" name="Partner">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="Dependents">Dependents</label>
+            <div class="control">
+              <select id="Dependents" name="Dependents">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="field wide">
+            <label for="tenure">Tenure <span class="req">*</span></label>
+            <div class="control unit">
+              <input type="number" id="tenure" name="tenure" min="0" max="100" step="1"
+                     placeholder="12" required>
+              <span class="unit-tag right">months</span>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend><span class="idx">02</span><span class="ttl">Services</span></legend>
+        <div class="fields">
+          <div class="field">
+            <label for="PhoneService">Phone service</label>
+            <div class="control">
+              <select id="PhoneService" name="PhoneService">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="MultipleLines">Multiple lines</label>
+            <div class="control">
+              <select id="MultipleLines" name="MultipleLines">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No phone service">No phone service</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="InternetService">Internet service</label>
+            <div class="control">
+              <select id="InternetService" name="InternetService">
+                <option value="DSL">DSL</option>
+                <option value="Fiber optic">Fiber optic</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="OnlineSecurity">Online security</label>
+            <div class="control">
+              <select id="OnlineSecurity" name="OnlineSecurity">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="OnlineBackup">Online backup</label>
+            <div class="control">
+              <select id="OnlineBackup" name="OnlineBackup">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="DeviceProtection">Device protection</label>
+            <div class="control">
+              <select id="DeviceProtection" name="DeviceProtection">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="TechSupport">Tech support</label>
+            <div class="control">
+              <select id="TechSupport" name="TechSupport">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="StreamingTV">Streaming TV</label>
+            <div class="control">
+              <select id="StreamingTV" name="StreamingTV">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+          </div>
+          <div class="field wide">
+            <label for="StreamingMovies">Streaming movies</label>
+            <div class="control">
+              <select id="StreamingMovies" name="StreamingMovies">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="No internet service">No internet service</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend><span class="idx">03</span><span class="ttl">Contract &amp; billing</span></legend>
+        <div class="fields">
+          <div class="field">
+            <label for="Contract">Contract</label>
+            <div class="control">
+              <select id="Contract" name="Contract">
+                <option value="Month-to-month">Month-to-month</option>
+                <option value="One year">One year</option>
+                <option value="Two year">Two year</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="PaperlessBilling">Paperless billing</label>
+            <div class="control">
+              <select id="PaperlessBilling" name="PaperlessBilling">
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="field wide">
+            <label for="PaymentMethod">Payment method</label>
+            <div class="control">
+              <select id="PaymentMethod" name="PaymentMethod">
+                <option value="Electronic check">Electronic check</option>
+                <option value="Mailed check">Mailed check</option>
+                <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+                <option value="Credit card (automatic)">Credit card (automatic)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="MonthlyCharges">Monthly charges <span class="req">*</span></label>
+            <div class="control money">
+              <span class="unit-tag left">$</span>
+              <input type="number" step="0.01" min="0" id="MonthlyCharges" name="MonthlyCharges"
+                     placeholder="70.35" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="TotalCharges">Total charges <span class="req">*</span></label>
+            <div class="control money">
+              <span class="unit-tag left">$</span>
+              <input type="number" step="0.01" min="0" id="TotalCharges" name="TotalCharges"
+                     placeholder="844.20" required>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="submit">
+        <p class="tip"><span class="req">*</span> Required. All other fields have a default.</p>
+        <div class="actions">
+          <button type="reset" class="ghost">Clear</button>
+          <button type="submit">Predict churn risk</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- ============================ RESULT ============================ -->
+    <aside class="panel result">
+      <p class="cap">Assessment</p>
+
+      {% if prediction %}
+        <div class="verdict {% if probability >= 0.6 %}risk{% elif probability >= 0.3 %}mid{% else %}safe{% endif %}">
+          <span class="k">Prediction</span>
+          <span class="v">{{ prediction }}</span>
+        </div>
+
+        <div class="meter-head">
+          <span>Churn probability</span>
+          <b>{{ (probability * 100) | round(1) }}%</b>
+        </div>
+        <div class="track">
+          <div class="fill {% if probability >= 0.6 %}risk{% elif probability >= 0.3 %}mid{% else %}low{% endif %}"
+               style="width: {{ (probability * 100) | round(1) }}%"></div>
+        </div>
+        <div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+
+        <p class="band {% if probability >= 0.6 %}high{% elif probability >= 0.3 %}mid{% else %}low{% endif %}">
+          {% if probability >= 0.6 %}
+            <b>High risk.</b> This customer is likely to leave. Contact them before the next billing date.
+          {% elif probability >= 0.3 %}
+            <b>Moderate risk.</b> Keep an eye on this account, especially if the contract is month-to-month.
+          {% else %}
+            <b>Low risk.</b> This customer is likely to stay. No action needed.
+          {% endif %}
+        </p>
+      {% else %}
+        <div class="empty">
+          <p class="t">No result yet</p>
+          <p class="s">Fill in the form and press Predict churn risk.</p>
+        </div>
+      {% endif %}
+    </aside>
+
+  </main>
+
+  <footer>
+    <span class="by">Prepared by Manohar Ravva</span>
+    <span class="org">Amrita Vishwa Vidyapeetham, Coimbatore</span>
+  </footer>
+</div>
+</body>
+</html>

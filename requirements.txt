@@ -1,0 +1,17 @@
+# Web app
+Flask>=3.0
+pandas>=2.0
+numpy>=1.24,<3
+
+# IMPORTANT — do not bump this one.
+# best_model.pkl / encoder.pkl / scaler.pkl were pickled with scikit-learn 1.6.1.
+# Newer releases cannot unpickle the tree structure and fail at import with
+# "TypeError: __cinit__() takes exactly 4 positional arguments (3 given)".
+scikit-learn==1.6.1
+
+# Notebook only (training)
+jupyter>=1.0
+imbalanced-learn>=0.12
+xgboost>=2.0
+matplotlib>=3.7
+seaborn>=0.13
